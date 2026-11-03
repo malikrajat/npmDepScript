@@ -22,13 +22,10 @@ The Marketplace README uses relative images. `vsce` rewrites them to
 `https://github.com/malikrajat/npmDepScript/raw/main/...`, so the banner and screenshots must
 exist on the `main` branch before publishing.
 
-If this folder is not a Git repository yet:
+This folder is already initialized as a Git repository with a local `main` branch, two
+commits, and `origin` set to `https://github.com/malikrajat/npmDepScript.git`. Push it:
 
 ```powershell
-git init -b main
-git add .
-git commit -m "npmDepScript 1.0.0"
-git remote add origin https://github.com/malikrajat/npmDepScript.git
 git push -u origin main
 ```
 
@@ -37,6 +34,15 @@ If the remote repository already has commits, pull first:
 ```powershell
 git pull origin main --allow-unrelated-histories
 git push -u origin main
+```
+
+For reference, this is the setup that was already done locally:
+
+```powershell
+git init -b main
+git add .
+git commit -m "npmDepScript 1.0.0"
+git remote add origin https://github.com/malikrajat/npmDepScript.git
 ```
 
 Confirm these files are on GitHub before continuing:
