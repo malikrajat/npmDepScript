@@ -3,7 +3,12 @@
 **Run npm scripts and review dependency health without leaving VS Code.**
 
 [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code%20Marketplace-Install-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=RajatMalik.npm-dep-script)
+[![Release](https://img.shields.io/badge/release-1.0.1-2ea44f)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![VS Code 1.95+](https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=RajatMalik.npm-dep-script)
+[![CI](https://github.com/malikrajat/npmDepScript/actions/workflows/ci.yml/badge.svg)](https://github.com/malikrajat/npmDepScript/actions/workflows/ci.yml)
+[![Issues](https://img.shields.io/github/issues/malikrajat/npmDepScript)](https://github.com/malikrajat/npmDepScript/issues)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/malikrajat/npmDepScript/blob/main/CONTRIBUTING.md)
 
 ![npmDepScript — run scripts and review dependency health in VS Code](media/marketplace-banner.png)
 
@@ -266,6 +271,7 @@ VS Code requires the manifest `name` to be lowercase and unscoped.
 
 - Repository: <https://github.com/malikrajat/npmDepScript>
 - Issues: <https://github.com/malikrajat/npmDepScript/issues>
+- Contributing guide: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 Please run `pnpm check` and `pnpm test` before opening a pull request.
 

@@ -1,5 +1,6 @@
 .vscode/**
 .vscode-test/**
+.github/**
 src/**
 tests/**
 node_modules/**
@@ -11,6 +12,7 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 .editorconfig
 .gitignore
+CONTRIBUTING.md
 PUBLISHING.md
 *.vsix
 *.ts

@@ -125,6 +125,12 @@ Use `pnpm version minor --no-git-tag-version` or
 `pnpm version major --no-git-tag-version` for larger releases. Update `CHANGELOG.md` before
 publishing.
 
+Also update the static release badge near the top of `README.md`:
+
+```text
+https://img.shields.io/badge/release-<version>-2ea44f
+```
+
 ## Troubleshooting
 
 - **401 or 403** — the token expired or lacks **Marketplace → Manage** permission. Create a
