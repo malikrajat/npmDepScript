@@ -1,0 +1,191 @@
+{
+  "name": "npm-dep-script",
+  "displayName": "npmDepScript",
+  "version": "1.0.0",
+  "description": "Run npm scripts, and review outdated, deprecated, and vulnerable dependencies, inside VS Code.",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "audit",
+    "bun",
+    "dependencies",
+    "dependency health",
+    "deprecated",
+    "javascript",
+    "node",
+    "npm",
+    "npm scripts",
+    "package.json",
+    "pnpm",
+    "typescript",
+    "vscode-extension",
+    "vulnerabilities",
+    "yarn"
+  ],
+  "homepage": "https://github.com/malikrajat/npmDepScript#readme",
+  "bugs": {
+    "url": "https://github.com/malikrajat/npmDepScript/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/malikrajat/npmDepScript.git"
+  },
+  "publisher": "RajatMalik",
+  "main": "./dist/extension/extension.cjs",
+  "scripts": {
+    "build": "pnpm run build:webview && pnpm run build:extension",
+    "build:webview": "vp build",
+    "build:extension": "vp pack",
+    "watch:webview": "vp build --watch",
+    "watch:extension": "vp pack --watch",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "test": "vp test",
+    "test:watch": "vp test watch",
+    "vsix": "vsce package --no-dependencies --githubBranch main",
+    "publish:marketplace": "vsce publish --no-dependencies --githubBranch main",
+    "vscode:prepublish": "pnpm run build"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1",
+    "semver": "^7.8.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "@types/semver": "^7.8.0",
+    "@types/vscode": "1.95.0",
+    "@vscode/vsce": "^4.1.0",
+    "jsdom": "^30.1.3",
+    "typescript": "^7.0.2",
+    "vite-plus": "^1.4.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "npmDepScript.openDashboard",
+        "title": "Open Dashboard",
+        "category": "npmDepScript",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "npmDepScript.refresh",
+        "title": "Refresh",
+        "category": "npmDepScript",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "npmDepScript.focusSidebar",
+        "title": "Focus Sidebar",
+        "category": "npmDepScript"
+      },
+      {
+        "command": "npmDepScript.openPackageJson",
+        "title": "Open package.json",
+        "category": "npmDepScript",
+        "icon": "$(go-to-file)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "npmDepScript",
+          "title": "npmDepScript",
+          "icon": "media/sidebar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "npmDepScript": [
+        {
+          "id": "npmDepScript.sidebar",
+          "name": "Overview",
+          "type": "webview"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "npmDepScript.refresh",
+          "when": "view == npmDepScript.sidebar",
+          "group": "navigation@1"
+        },
+        {
+          "command": "npmDepScript.openDashboard",
+          "when": "view == npmDepScript.sidebar",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "npmDepScript",
+      "properties": {
+        "npmDepScript.packageManager": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "npm",
+            "pnpm",
+            "yarn",
+            "bun"
+          ],
+          "enumDescriptions": [
+            "Read packageManager and lock files, then fall back to npm.",
+            "Always use npm.",
+            "Always use pnpm.",
+            "Always use yarn.",
+            "Always use bun."
+          ],
+          "default": "auto",
+          "scope": "resource",
+          "description": "Which package manager should run npm scripts?"
+        },
+        "npmDepScript.workingDirectory": {
+          "type": "string",
+          "enum": [
+            "workspaceRoot",
+            "packageFolder"
+          ],
+          "enumDescriptions": [
+            "Run scripts from the workspace folder that contains package.json.",
+            "Run scripts from the folder that directly contains package.json."
+          ],
+          "default": "workspaceRoot",
+          "scope": "resource",
+          "description": "Which folder should scripts run in?"
+        },
+        "npmDepScript.confirmBeforeRun": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Ask for confirmation before running a script."
+        }
+      }
+    }
+  },
+  "activationEvents": [
+    "onLanguage:json",
+    "onLanguage:jsonc"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#007ACC",
+    "theme": "dark"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0",
+    "vscode": "^1.95.0"
+  },
+  "packageManager": "pnpm@11.5.1",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "npmDepScript runs package.json scripts in a terminal, so it requires a trusted workspace."
+    }
+  }
+}

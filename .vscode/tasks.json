@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "npmDepScript: build",
+      "type": "shell",
+      "command": "pnpm run build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "clear": true
+      }
+    },
+    {
+      "label": "npmDepScript: check",
+      "type": "shell",
+      "command": "pnpm run check",
+      "problemMatcher": []
+    },
+    {
+      "label": "npmDepScript: test",
+      "type": "shell",
+      "command": "pnpm run test",
+      "problemMatcher": []
+    }
+  ]
+}

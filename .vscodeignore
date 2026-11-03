@@ -1,0 +1,17 @@
+.vscode/**
+.vscode-test/**
+src/**
+tests/**
+node_modules/**
+preview/**
+dist/**/*.map
+vite.config.ts
+tsconfig.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+.editorconfig
+.gitignore
+PUBLISHING.md
+*.vsix
+*.ts
+!dist/**/*.js

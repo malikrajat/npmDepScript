@@ -1,0 +1,10 @@
+# pnpm settings for this single-package project.
+# @vscode/vsce-sign needs its postinstall step to build the optional signing helper.
+allowBuilds:
+  '@vscode/vsce-sign': true
+
+# Vite+ 1.4 ships its own Vite-compatible core under the `vite` alias.
+# Tell pnpm's peer check that this aliased version satisfies Vitest.
+peerDependencyRules:
+  allowedVersions:
+    vite: '>=1.4.0'
