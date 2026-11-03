@@ -1,4 +1,4 @@
-# Publishing npmDepScript 1.0.0 to the VS Code Marketplace
+# Publishing npmDepScript 1.0.1 to the VS Code Marketplace
 
 This is the copy-paste guide for publishing **RajatMalik.npm-dep-script**.
 
@@ -14,7 +14,7 @@ pnpm build
 pnpm vsix
 ```
 
-The package is created as `npm-dep-script-1.0.0.vsix`.
+The package is created as `npm-dep-script-1.0.1.vsix`.
 
 ## 2. Push the repository to GitHub
 
@@ -41,7 +41,7 @@ For reference, this is the setup that was already done locally:
 ```powershell
 git init -b main
 git add .
-git commit -m "npmDepScript 1.0.0"
+git commit -m "npmDepScript 1.0.1"
 git remote add origin https://github.com/malikrajat/npmDepScript.git
 ```
 
@@ -81,7 +81,7 @@ pnpm publish:marketplace
 ```
 
 `publish:marketplace` runs `vscode:prepublish` automatically, rebuilds the extension, and
-uploads version `1.0.0`.
+uploads version `1.0.1`.
 
 If you prefer to call `vsce` directly:
 
@@ -103,7 +103,7 @@ Open:
 
 Check that:
 
-- The version is `1.0.0`.
+- The version is `1.0.1`.
 - The icon and gallery banner appear.
 - The README banner and screenshots load.
 - The Install button works.
@@ -141,10 +141,10 @@ publishing.
 
 - [ ] `pnpm check` passes.
 - [ ] `pnpm test` passes.
-- [ ] `package.json` version is `1.0.0`.
+- [ ] `package.json` version is `1.0.1`.
 - [ ] Publisher ID is `RajatMalik`.
 - [ ] Repository is pushed to `main`.
 - [ ] Marketplace publisher exists.
 - [ ] PAT has **Marketplace → Manage**.
-- [ ] `npm-dep-script-1.0.0.vsix` was created successfully.
-- [ ] The Marketplace listing shows version `1.0.0`, the icon, and the screenshots.
+- [ ] `npm-dep-script-1.0.1.vsix` was created successfully.
+- [ ] The Marketplace listing shows version `1.0.1`, the icon, and the screenshots.

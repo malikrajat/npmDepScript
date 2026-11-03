@@ -2,6 +2,13 @@
 
 All notable changes to npmDepScript are documented in this file.
 
+## [1.0.1] - 2026-11-03
+
+### Fixed
+
+- Replaced the retired shields.io Marketplace version and installs badges in the README with
+  a working static Marketplace badge.
+
 ## [1.0.0] - 2026-11-03
 
 First stable Marketplace release.

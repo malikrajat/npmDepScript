@@ -1,7 +1,7 @@
 {
   "name": "npm-dep-script",
   "displayName": "npmDepScript",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Run npm scripts, and review outdated, deprecated, and vulnerable dependencies, inside VS Code.",
   "categories": [
     "Other"
