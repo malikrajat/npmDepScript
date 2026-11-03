@@ -67,6 +67,12 @@ export function renderHeader({ state, actions }: AppView): HTMLElement {
   }
 
   actionBar.append(
+    button('Diagnostics', {
+      className: 'button button--secondary',
+      action: 'download-diagnostics',
+      title: 'Download extension diagnostics logs for support',
+      onClick: () => actions.downloadDiagnostics(),
+    }),
     button('package.json', {
       className: 'button button--secondary',
       action: 'open-package-json',

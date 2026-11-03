@@ -78,6 +78,7 @@ export function renderDeprecated(health: DependencyHealth, actions: AppActions):
         'Could not load dependency health',
         health.error ?? 'The dependency health request failed.',
         () => actions.refresh(),
+        () => actions.downloadDiagnostics(),
       ),
     );
     return panel;

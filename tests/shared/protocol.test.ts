@@ -20,7 +20,14 @@ const state: WebviewState = {
 
 describe('webview message guards', () => {
   it('accepts every message the webview can send', () => {
-    for (const type of ['ready', 'refresh', 'openDashboard', 'openPackageJson'] as const) {
+    for (const type of [
+      'ready',
+      'refresh',
+      'openDashboard',
+      'openPackageJson',
+      'downloadDiagnostics',
+      'emailSupport',
+    ] as const) {
       expect(isWebviewToHostMessage({ type })).toBe(true);
     }
 
@@ -38,6 +45,28 @@ describe('webview message guards', () => {
         url: 'https://github.com/advisories/GHSA-test',
       }),
     ).toBe(true);
+    expect(
+      isWebviewToHostMessage({
+        type: 'webviewError',
+        message: 'Something failed',
+        stack: 'Error: Something failed\n    at render',
+        source: 'main.js',
+        line: 10,
+        column: 2,
+      }),
+    ).toBe(true);
+  });
+
+  it('validates the webviewError payload', () => {
+    expect(isWebviewToHostMessage({ type: 'webviewError' })).toBe(false);
+    expect(isWebviewToHostMessage({ type: 'webviewError', message: '' })).toBe(false);
+    expect(isWebviewToHostMessage({ type: 'webviewError', message: 42 })).toBe(false);
+    expect(isWebviewToHostMessage({ type: 'webviewError', message: 'Failed', stack: 42 })).toBe(
+      false,
+    );
+    expect(isWebviewToHostMessage({ type: 'webviewError', message: 'Failed', line: '10' })).toBe(
+      false,
+    );
   });
 
   it('validates the runScript payload', () => {

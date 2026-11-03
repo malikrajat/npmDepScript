@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import type { ScriptRunner } from '../core/scriptRunner';
 import type { DependencyHealthService } from './dependencyHealthService';
+import type { Diagnostics } from './diagnostics';
 import type { SummaryService } from './summaryService';
 import { WebviewSession, type WebviewActions } from './webviewSession';
 
@@ -17,6 +18,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Dispo
     private readonly runner: ScriptRunner,
     private readonly health: DependencyHealthService,
     private readonly actions: WebviewActions,
+    private readonly diagnostics: Diagnostics,
   ) {}
 
   resolveWebviewView(webviewView: vscode.WebviewView): void {
@@ -34,6 +36,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Dispo
       this.runner,
       this.health,
       this.actions,
+      this.diagnostics,
     );
 
     this.viewDisposables.push(

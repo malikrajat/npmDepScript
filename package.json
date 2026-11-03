@@ -1,7 +1,7 @@
 {
   "name": "npm-dep-script",
   "displayName": "npmDepScript",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Run npm scripts, and review outdated, deprecated, and vulnerable dependencies, inside VS Code.",
   "categories": [
     "Other"
@@ -25,9 +25,15 @@
   ],
   "homepage": "https://github.com/malikrajat/npmDepScript#readme",
   "bugs": {
-    "url": "https://github.com/malikrajat/npmDepScript/issues"
+    "url": "https://github.com/malikrajat/npmDepScript/issues",
+    "email": "support@rajatmalik.dev"
   },
   "license": "MIT",
+  "author": {
+    "name": "Rajat Malik",
+    "email": "support@rajatmalik.dev",
+    "url": "https://rajatmalik.dev"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/malikrajat/npmDepScript.git"
@@ -85,6 +91,24 @@
         "title": "Open package.json",
         "category": "npmDepScript",
         "icon": "$(go-to-file)"
+      },
+      {
+        "command": "npmDepScript.downloadDiagnostics",
+        "title": "Download Diagnostics",
+        "category": "npmDepScript",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "npmDepScript.emailSupport",
+        "title": "Email Support",
+        "category": "npmDepScript",
+        "icon": "$(mail)"
+      },
+      {
+        "command": "npmDepScript.showLogs",
+        "title": "Show Diagnostics Log",
+        "category": "npmDepScript",
+        "icon": "$(output)"
       }
     ],
     "viewsContainers": {
@@ -108,14 +132,19 @@
     "menus": {
       "view/title": [
         {
-          "command": "npmDepScript.refresh",
+          "command": "npmDepScript.downloadDiagnostics",
           "when": "view == npmDepScript.sidebar",
           "group": "navigation@1"
         },
         {
-          "command": "npmDepScript.openDashboard",
+          "command": "npmDepScript.refresh",
           "when": "view == npmDepScript.sidebar",
           "group": "navigation@2"
+        },
+        {
+          "command": "npmDepScript.openDashboard",
+          "when": "view == npmDepScript.sidebar",
+          "group": "navigation@3"
         }
       ]
     },

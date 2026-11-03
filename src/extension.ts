@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { ScriptRunner } from './core/scriptRunner';
 import { DashboardPanel } from './host/dashboardPanel';
 import { DependencyHealthService } from './host/dependencyHealthService';
+import { Diagnostics } from './host/diagnostics';
 import { EditorRunButtons } from './host/editorRunButtons';
 import { SidebarProvider } from './host/sidebarProvider';
 import { SummaryService } from './host/summaryService';
@@ -11,17 +12,50 @@ import { isRunScriptArgument } from './shared/protocol';
 
 export function activate(context: vscode.ExtensionContext): void {
   const extensionUri = context.extensionUri;
-  const service = new SummaryService();
+  const diagnostics = new Diagnostics(context);
+  diagnostics.info('extension', 'Activating npmDepScript');
+
+  function reportInternalError(error: unknown, source: string): void {
+    diagnostics.error('extension', `Internal error in ${source}`, error);
+    void diagnostics.notifyError(
+      'npmDepScript hit an internal error. Download diagnostics or email support.',
+    );
+  }
+
+  function registerSafeCommand(
+    id: string,
+    handler: (...args: unknown[]) => unknown,
+  ): vscode.Disposable {
+    return vscode.commands.registerCommand(id, (...args: unknown[]) => {
+      try {
+        const result = handler(...args);
+
+        if (result instanceof Promise) {
+          void result.catch((error: unknown) => {
+            reportInternalError(error, id);
+          });
+        }
+      } catch (error) {
+        reportInternalError(error, id);
+      }
+    });
+  }
+
+  const service = new SummaryService(diagnostics);
   const health = new DependencyHealthService();
   const runner = new ScriptRunner({
-    host: new VscodeRunnerHost(),
+    host: new VscodeRunnerHost(diagnostics),
     resolveContext: (packageUri) =>
       service.getRunContext(packageUri ? vscode.Uri.parse(packageUri) : undefined),
   });
 
   const actions: WebviewActions = {
     openDashboard: () => {
-      DashboardPanel.show(extensionUri, service, runner, health, actions);
+      try {
+        DashboardPanel.show(extensionUri, service, runner, health, actions, diagnostics);
+      } catch (error) {
+        reportInternalError(error, 'openDashboard');
+      }
     },
     openPackageJson: () => service.openPackageJson(),
     openExternal: async (url) => {
@@ -37,10 +71,14 @@ export function activate(context: vscode.ExtensionContext): void {
         // Ignore malformed or disallowed links from package metadata.
       }
     },
+    downloadDiagnostics: async () => {
+      await diagnostics.download();
+    },
+    emailSupport: () => diagnostics.emailSupport(),
   };
 
-  const sidebar = new SidebarProvider(extensionUri, service, runner, health, actions);
-  const editorButtons = new EditorRunButtons(service, runner);
+  const sidebar = new SidebarProvider(extensionUri, service, runner, health, actions, diagnostics);
+  const editorButtons = new EditorRunButtons(service, runner, diagnostics);
 
   function refreshAll(forceHealth = false): void {
     void sidebar.refresh(forceHealth);
@@ -97,6 +135,11 @@ export function activate(context: vscode.ExtensionContext): void {
     lockfileWatcher,
     {
       dispose: () => {
+        diagnostics.dispose();
+      },
+    },
+    {
+      dispose: () => {
         if (refreshTimer) {
           clearTimeout(refreshTimer);
         }
@@ -105,30 +148,42 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.registerWebviewViewProvider(SidebarProvider.viewType, sidebar, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
-    vscode.commands.registerCommand('npmDepScript.openDashboard', () => {
-      DashboardPanel.show(extensionUri, service, runner, health, actions);
+    registerSafeCommand('npmDepScript.openDashboard', () => {
+      DashboardPanel.show(extensionUri, service, runner, health, actions, diagnostics);
     }),
-    vscode.commands.registerCommand('npmDepScript.refresh', () => {
+    registerSafeCommand('npmDepScript.refresh', () => {
+      diagnostics.info('commands', 'Refresh requested');
       refreshAll(true);
     }),
-    vscode.commands.registerCommand('npmDepScript.focusSidebar', () =>
-      vscode.commands.executeCommand('workbench.view.extension.npmDepScript'),
-    ),
-    vscode.commands.registerCommand('npmDepScript.openPackageJson', () =>
-      service.openPackageJson(),
-    ),
-    vscode.commands.registerCommand('npmDepScript.runScript', (argument: unknown): void => {
-      if (!isRunScriptArgument(argument)) {
-        return;
-      }
-
-      void runner.runScript(argument.scriptName, argument.packageUri);
+    registerSafeCommand('npmDepScript.focusSidebar', async () => {
+      await vscode.commands.executeCommand('workbench.view.extension.npmDepScript');
     }),
-    vscode.commands.registerCommand('npmDepScript.stopScript', (argument: unknown): void => {
+    registerSafeCommand('npmDepScript.openPackageJson', async () => {
+      await service.openPackageJson();
+    }),
+    registerSafeCommand('npmDepScript.downloadDiagnostics', async () => {
+      await diagnostics.download();
+    }),
+    registerSafeCommand('npmDepScript.emailSupport', async () => {
+      await diagnostics.emailSupport();
+    }),
+    registerSafeCommand('npmDepScript.showLogs', () => {
+      diagnostics.showOutput();
+    }),
+    registerSafeCommand('npmDepScript.runScript', async (argument) => {
       if (!isRunScriptArgument(argument)) {
         return;
       }
 
+      diagnostics.info('scripts', `Run requested for "${argument.scriptName}" from the editor`);
+      await runner.runScript(argument.scriptName, argument.packageUri);
+    }),
+    registerSafeCommand('npmDepScript.stopScript', (argument) => {
+      if (!isRunScriptArgument(argument)) {
+        return;
+      }
+
+      diagnostics.info('scripts', `Stop requested for "${argument.scriptName}" from the editor`);
       runner.stopScript(argument.scriptName, argument.packageUri);
     }),
     vscode.window.onDidChangeActiveTextEditor((editor) => {

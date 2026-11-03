@@ -3,6 +3,7 @@ import { findScriptEntries, type ScriptEntry } from '../core/scriptEntries';
 import type { ScriptRunner } from '../core/scriptRunner';
 import { buildRunTooltip } from '../shared/runCommand';
 import type { RunScriptArgument } from '../shared/types';
+import type { Diagnostics } from './diagnostics';
 import type { SummaryService } from './summaryService';
 
 const SELECTOR: vscode.DocumentSelector = [
@@ -46,6 +47,7 @@ export class EditorRunButtons implements vscode.CodeLensProvider {
   constructor(
     private readonly summaries: SummaryService,
     private readonly runner: ScriptRunner,
+    private readonly diagnostics: Diagnostics,
   ) {
     this.disposables.push(
       vscode.languages.registerCodeLensProvider(SELECTOR, this),
@@ -82,11 +84,16 @@ export class EditorRunButtons implements vscode.CodeLensProvider {
     document: vscode.TextDocument,
     token: vscode.CancellationToken,
   ): Promise<vscode.CodeLens[]> {
-    const entries = await this.getEntries(document, token);
+    try {
+      const entries = await this.getEntries(document, token);
 
-    return entries.map(
-      (entry) => new vscode.CodeLens(entry.range, commandFor(entry, document.uri.toString())),
-    );
+      return entries.map(
+        (entry) => new vscode.CodeLens(entry.range, commandFor(entry, document.uri.toString())),
+      );
+    } catch (error) {
+      this.diagnostics.error('codelens', 'Could not build package.json script actions', error);
+      return [];
+    }
   }
 
   dispose(): void {

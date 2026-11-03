@@ -2,6 +2,24 @@
 
 All notable changes to npmDepScript are documented in this file.
 
+## [1.1.0] - 2026-11-03
+
+### Added
+
+- Diagnostics logging for extension events, warnings, errors, and unexpected failures.
+- **Diagnostics** buttons in the sidebar, dashboard, and error screens, plus the
+  **npmDepScript: Download Diagnostics** command.
+- A diagnostics file you can download to the Downloads folder and share with support.
+- **Email Support** actions that open a pre-filled email to `support@rajatmalik.dev`.
+- The **npmDepScript: Show Diagnostics Log** command for viewing logs inside VS Code.
+- Webview error capture, so UI failures are included in the diagnostics log.
+
+### Changed
+
+- Warnings and errors now include **Download diagnostics** and **Email support** actions.
+- Diagnostics redact home and workspace paths, tokens, credentials, and other secret-like
+  fields before writing the log file.
+
 ## [1.0.1] - 2026-11-03
 
 ### Fixed

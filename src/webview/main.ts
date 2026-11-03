@@ -34,33 +34,70 @@ let state: WebviewState = {
 };
 
 function render(): void {
-  renderApp(root, state, activeTab, {
-    refresh: () => {
-      vscode.postMessage({ type: 'refresh' });
-    },
-    openDashboard: () => {
-      vscode.postMessage({ type: 'openDashboard' });
-    },
-    openPackageJson: () => {
-      vscode.postMessage({ type: 'openPackageJson' });
-    },
-    openExternal: (url) => {
-      vscode.postMessage({ type: 'openExternal', url });
-    },
-    runScript: (scriptName) => {
-      vscode.postMessage({
-        type: 'runScript',
-        scriptName,
-        packageUri: state.runContext?.packageUri,
-      });
-    },
-    setActiveTab: (tab) => {
-      activeTab = tab;
-      vscode.setState({ activeTab });
-      render();
-    },
+  try {
+    renderApp(root, state, activeTab, {
+      refresh: () => {
+        vscode.postMessage({ type: 'refresh' });
+      },
+      openDashboard: () => {
+        vscode.postMessage({ type: 'openDashboard' });
+      },
+      openPackageJson: () => {
+        vscode.postMessage({ type: 'openPackageJson' });
+      },
+      openExternal: (url) => {
+        vscode.postMessage({ type: 'openExternal', url });
+      },
+      runScript: (scriptName) => {
+        vscode.postMessage({
+          type: 'runScript',
+          scriptName,
+          packageUri: state.runContext?.packageUri,
+        });
+      },
+      downloadDiagnostics: () => {
+        vscode.postMessage({ type: 'downloadDiagnostics' });
+      },
+      emailSupport: () => {
+        vscode.postMessage({ type: 'emailSupport' });
+      },
+      setActiveTab: (tab) => {
+        activeTab = tab;
+        vscode.setState({ activeTab });
+        render();
+      },
+    });
+  } catch (error) {
+    reportWebviewError(error, 'render');
+    root.replaceChildren();
+    const message = document.createElement('p');
+    message.textContent =
+      'npmDepScript hit an internal UI error. Use Diagnostics or the Command Palette to download logs.';
+    root.append(message);
+  }
+}
+
+function reportWebviewError(error: unknown, source?: string): void {
+  const normalized = error instanceof Error ? error : new Error(String(error));
+  vscode.postMessage({
+    type: 'webviewError',
+    message: normalized.message,
+    stack: normalized.stack,
+    source,
   });
 }
+
+window.addEventListener('error', (event) => {
+  if (!event.error && !event.message) {
+    return;
+  }
+
+  reportWebviewError(event.error ?? event.message, event.filename);
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  reportWebviewError(event.reason, 'unhandledrejection');
+});
 
 window.addEventListener('message', (event: MessageEvent<unknown>) => {
   if (!isHostToWebviewMessage(event.data)) {

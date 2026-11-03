@@ -104,6 +104,7 @@ export function renderVulnerabilities(health: DependencyHealth, actions: AppActi
         'Could not load dependency health',
         health.error ?? 'The dependency health request failed.',
         () => actions.refresh(),
+        () => actions.downloadDiagnostics(),
       ),
     );
     return panel;
@@ -117,6 +118,12 @@ export function renderVulnerabilities(health: DependencyHealth, actions: AppActi
         className: 'button button--secondary',
         action: 'refresh',
         onClick: () => actions.refresh(),
+      }),
+      button('Diagnostics', {
+        className: 'button button--secondary',
+        action: 'download-diagnostics',
+        title: 'Download extension diagnostics logs for support',
+        onClick: () => actions.downloadDiagnostics(),
       }),
     );
     panel.append(banner);

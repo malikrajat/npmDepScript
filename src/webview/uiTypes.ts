@@ -8,6 +8,8 @@ export interface AppActions {
   openPackageJson(): void;
   openExternal(url: string): void;
   runScript(scriptName: string): void;
+  downloadDiagnostics(): void;
+  emailSupport(): void;
   setActiveTab(tab: TabId): void;
 }
 

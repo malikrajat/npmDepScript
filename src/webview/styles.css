@@ -346,6 +346,10 @@ body[data-surface='dashboard'] .stats {
 }
 
 .health-banner .button {
+  margin-left: 0;
+}
+
+.health-banner .button:first-of-type {
   margin-left: auto;
 }
 
@@ -718,6 +722,10 @@ body[data-surface='dashboard'] .stats {
   margin-top: 8px;
 }
 
+.status .button + .button {
+  margin-left: 6px;
+}
+
 .spinner {
   width: 18px;
   height: 18px;
@@ -740,11 +748,40 @@ body[data-surface='dashboard'] .stats {
 }
 
 .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
   margin-top: auto;
   padding-top: 8px;
   border-top: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
   color: var(--vscode-descriptionForeground);
   font-size: 10px;
+}
+
+.footer__text {
+  min-width: 0;
+}
+
+.footer__link {
+  padding: 0;
+  border: 0;
+  color: var(--vscode-textLink-foreground);
+  background: transparent;
+  font: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.footer__link:hover {
+  text-decoration: underline;
+}
+
+.footer__link:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
 }
 
 @media (max-width: 560px) {

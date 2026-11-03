@@ -3,7 +3,7 @@
 **Run npm scripts and review dependency health without leaving VS Code.**
 
 [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code%20Marketplace-Install-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=RajatMalik.npm-dep-script)
-[![Release](https://img.shields.io/badge/release-1.0.1-2ea44f)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-1.1.0-2ea44f)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![VS Code 1.95+](https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=RajatMalik.npm-dep-script)
 [![CI](https://github.com/malikrajat/npmDepScript/actions/workflows/ci.yml/badge.svg)](https://github.com/malikrajat/npmDepScript/actions/workflows/ci.yml)
@@ -61,6 +61,8 @@ code --install-extension RajatMalik.npm-dep-script
 - **Theme aware** — light and dark VS Code themes work automatically.
 - **Safe rendering** — package data is inserted as text, never as HTML.
 - **CSP-protected webviews** — scripts are allowed only with a per-load nonce.
+- **Diagnostics for support** — download a sanitized log file or open a pre-filled support
+  email from the sidebar, dashboard, error screens, or the Command Palette.
 
 There is intentionally no **Run all** button. The editor stop control is the stop action for
 an individual run. The sidebar and dashboard have no separate Stop button; their Run button
@@ -97,12 +99,39 @@ on newer VS Code versions too.
 
 ## Commands
 
-| Command                           | What it does                                                          |
-| --------------------------------- | --------------------------------------------------------------------- |
-| `npmDepScript: Open Dashboard`    | Opens the dashboard in an editor tab.                                 |
-| `npmDepScript: Refresh`           | Re-reads `package.json`, reruns the audit, and reloads registry data. |
-| `npmDepScript: Focus Sidebar`     | Reveals the npmDepScript activity bar panel.                          |
-| `npmDepScript: Open package.json` | Opens the file currently being summarized.                            |
+| Command                              | What it does                                                          |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| `npmDepScript: Open Dashboard`       | Opens the dashboard in an editor tab.                                 |
+| `npmDepScript: Refresh`              | Re-reads `package.json`, reruns the audit, and reloads registry data. |
+| `npmDepScript: Focus Sidebar`        | Reveals the npmDepScript activity bar panel.                          |
+| `npmDepScript: Open package.json`    | Opens the file currently being summarized.                            |
+| `npmDepScript: Download Diagnostics` | Saves a diagnostics log to your Downloads folder.                     |
+| `npmDepScript: Email Support`        | Opens a pre-filled email to `support@rajatmalik.dev`.                 |
+| `npmDepScript: Show Diagnostics Log` | Opens the diagnostics output channel inside VS Code.                  |
+
+## Support and diagnostics
+
+If npmDepScript reports an error or does not behave as expected, use **Diagnostics** in the
+sidebar or dashboard, or run **npmDepScript: Download Diagnostics** from the Command Palette.
+
+The extension saves a log file to your Downloads folder and shows its location. The log
+includes:
+
+- Extension events and warnings
+- Error messages and stack traces
+- Extension version, VS Code version, operating system, Node.js version, and locale
+- Workspace folder names
+
+The log does **not** include dependency lists, dependency versions, environment variables,
+tokens, credentials, or the full contents of `package.json`. Home and workspace paths are
+redacted, and secret-like fields are masked. Review the file before sharing it.
+
+To contact support:
+
+- Email: **support@rajatmalik.dev**
+- Issues: <https://github.com/malikrajat/npmDepScript/issues>
+
+Attach the downloaded diagnostics file when reporting a problem.
 
 ## Running scripts
 
@@ -247,10 +276,10 @@ pnpm build
 pnpm vsix
 ```
 
-This creates `npm-dep-script-1.0.1.vsix`. Install it locally with:
+This creates `npm-dep-script-1.1.0.vsix`. Install it locally with:
 
 ```bash
-code --install-extension ./npm-dep-script-1.0.1.vsix
+code --install-extension ./npm-dep-script-1.1.0.vsix
 ```
 
 To publish from the command line, authenticate once with your Marketplace publisher ID and a

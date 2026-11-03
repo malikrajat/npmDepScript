@@ -28,7 +28,13 @@ export function renderApp(
     content.append(renderStatus('loading', 'Looking for package.json…'));
   } else if (state.error) {
     content.append(
-      renderStatus('error', 'Could not load package.json', state.error, () => actions.refresh()),
+      renderStatus(
+        'error',
+        'Could not load package.json',
+        state.error,
+        () => actions.refresh(),
+        () => actions.downloadDiagnostics(),
+      ),
     );
   } else if (!state.summary) {
     content.append(
@@ -62,6 +68,6 @@ export function renderApp(
     }
   }
 
-  app.append(content, renderFooter(state.runContext));
+  app.append(content, renderFooter(state.runContext, actions));
   root.replaceChildren(app);
 }

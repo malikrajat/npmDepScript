@@ -4,6 +4,7 @@ import { parsePackageSummary } from '../core/packageSummary';
 import type { ResolvedRunContext } from '../core/scriptRunner';
 import { createEmptyHealth } from '../shared/health';
 import { detectPackageManagerFromLockfiles, parsePackageManagerField } from '../shared/runCommand';
+import type { Diagnostics } from './diagnostics';
 import type {
   PackageManagerSetting,
   PackageSummary,
@@ -50,6 +51,8 @@ function toErrorMessage(error: unknown): string {
 }
 
 export class SummaryService {
+  constructor(private readonly diagnostics?: Diagnostics) {}
+
   async getState(surface: WebviewSurface): Promise<WebviewState> {
     try {
       const loaded = await this.loadPackage();
@@ -81,6 +84,7 @@ export class SummaryService {
       };
     } catch (error) {
       const message = toErrorMessage(error);
+      this.diagnostics?.error('summary', 'Could not read package.json for the summary', error);
       return {
         surface,
         workspaceName: this.getWorkspaceName(null),
@@ -105,7 +109,8 @@ export class SummaryService {
       }
 
       return await this.resolveRunContext(loaded.target, loaded.summary);
-    } catch {
+    } catch (error) {
+      this.diagnostics?.error('summary', 'Could not resolve the run context', error);
       return null;
     }
   }
@@ -114,9 +119,19 @@ export class SummaryService {
     const target = await this.findPackageJson();
 
     if (!target) {
-      await vscode.window.showInformationMessage(
+      this.diagnostics?.warn('summary', 'No package.json was found in this workspace');
+      const choice = await vscode.window.showWarningMessage(
         'npmDepScript could not find a package.json in this workspace.',
+        'Download diagnostics',
+        'Email support',
       );
+
+      if (choice === 'Download diagnostics') {
+        await this.diagnostics?.download();
+      } else if (choice === 'Email support') {
+        await this.diagnostics?.emailSupport();
+      }
+
       return;
     }
 

@@ -107,6 +107,8 @@ interface Harness {
   openPackageJson: ReturnType<typeof vi.fn>;
   openExternal: ReturnType<typeof vi.fn>;
   runScript: ReturnType<typeof vi.fn>;
+  downloadDiagnostics: ReturnType<typeof vi.fn>;
+  emailSupport: ReturnType<typeof vi.fn>;
   setActiveTab: ReturnType<typeof vi.fn>;
 }
 
@@ -116,6 +118,8 @@ function createHarness(state = makeState(), activeTab: TabId = 'scripts'): Harne
   const openPackageJson = vi.fn();
   const openExternal = vi.fn();
   const runScript = vi.fn();
+  const downloadDiagnostics = vi.fn();
+  const emailSupport = vi.fn();
   const setActiveTab = vi.fn();
 
   const actions: AppActions = {
@@ -124,6 +128,8 @@ function createHarness(state = makeState(), activeTab: TabId = 'scripts'): Harne
     openPackageJson,
     openExternal,
     runScript,
+    downloadDiagnostics,
+    emailSupport,
     setActiveTab,
   };
 
@@ -138,6 +144,8 @@ function createHarness(state = makeState(), activeTab: TabId = 'scripts'): Harne
     openPackageJson,
     openExternal,
     runScript,
+    downloadDiagnostics,
+    emailSupport,
     setActiveTab,
   };
 }
@@ -319,6 +327,16 @@ describe('renderApp', () => {
     root.querySelector<HTMLButtonElement>('[data-action="run-script"][data-script="dev"]')?.click();
 
     expect(runScript).toHaveBeenCalledWith('dev');
+  });
+
+  it('downloads diagnostics and opens the support email action', () => {
+    const { root, downloadDiagnostics, emailSupport } = createHarness();
+
+    root.querySelector<HTMLButtonElement>('[data-action="download-diagnostics"]')?.click();
+    root.querySelector<HTMLButtonElement>('[data-action="email-support"]')?.click();
+
+    expect(downloadDiagnostics).toHaveBeenCalledOnce();
+    expect(emailSupport).toHaveBeenCalledOnce();
   });
 
   it('changes Run to Restart and shows running status', () => {

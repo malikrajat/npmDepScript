@@ -27,13 +27,33 @@ export interface OpenExternalMessage {
   url: string;
 }
 
+export interface DownloadDiagnosticsMessage {
+  type: 'downloadDiagnostics';
+}
+
+export interface EmailSupportMessage {
+  type: 'emailSupport';
+}
+
+export interface WebviewErrorMessage {
+  type: 'webviewError';
+  message: string;
+  stack?: string;
+  source?: string;
+  line?: number;
+  column?: number;
+}
+
 export type WebviewToHostMessage =
   | ReadyMessage
   | RefreshMessage
   | OpenDashboardMessage
   | OpenPackageJsonMessage
   | RunScriptMessage
-  | OpenExternalMessage;
+  | OpenExternalMessage
+  | DownloadDiagnosticsMessage
+  | EmailSupportMessage
+  | WebviewErrorMessage;
 
 export interface StateMessage {
   type: 'state';
@@ -49,6 +69,9 @@ const WEBVIEW_TO_HOST_TYPES: ReadonlySet<string> = new Set([
   'openPackageJson',
   'runScript',
   'openExternal',
+  'downloadDiagnostics',
+  'emailSupport',
+  'webviewError',
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -75,6 +98,17 @@ export function isWebviewToHostMessage(value: unknown): value is WebviewToHostMe
 
   if (value.type === 'openExternal') {
     return typeof value.url === 'string' && value.url.length > 0;
+  }
+
+  if (value.type === 'webviewError') {
+    return (
+      typeof value.message === 'string' &&
+      value.message.length > 0 &&
+      (value.stack === undefined || typeof value.stack === 'string') &&
+      (value.source === undefined || typeof value.source === 'string') &&
+      (value.line === undefined || typeof value.line === 'number') &&
+      (value.column === undefined || typeof value.column === 'number')
+    );
   }
 
   return true;

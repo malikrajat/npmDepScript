@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import type { ScriptRunner } from '../core/scriptRunner';
 import type { DependencyHealthService } from './dependencyHealthService';
+import type { Diagnostics } from './diagnostics';
 import type { SummaryService } from './summaryService';
 import { WebviewSession, type WebviewActions } from './webviewSession';
 import { webviewLocalResourceRoots } from './webviewHtml';
@@ -16,6 +17,7 @@ export class DashboardPanel implements vscode.Disposable {
     runner: ScriptRunner,
     health: DependencyHealthService,
     actions: WebviewActions,
+    diagnostics: Diagnostics,
   ): DashboardPanel {
     const column = vscode.window.activeTextEditor?.viewColumn ?? vscode.ViewColumn.One;
 
@@ -37,7 +39,15 @@ export class DashboardPanel implements vscode.Disposable {
     );
     panel.iconPath = vscode.Uri.joinPath(extensionUri, 'media', 'icon.png');
 
-    const dashboard = new DashboardPanel(panel, extensionUri, service, runner, health, actions);
+    const dashboard = new DashboardPanel(
+      panel,
+      extensionUri,
+      service,
+      runner,
+      health,
+      actions,
+      diagnostics,
+    );
     DashboardPanel.current = dashboard;
     return dashboard;
   }
@@ -61,6 +71,7 @@ export class DashboardPanel implements vscode.Disposable {
     runner: ScriptRunner,
     health: DependencyHealthService,
     actions: WebviewActions,
+    diagnostics: Diagnostics,
   ) {
     this.session = new WebviewSession(
       panel.webview,
@@ -70,6 +81,7 @@ export class DashboardPanel implements vscode.Disposable {
       runner,
       health,
       actions,
+      diagnostics,
     );
 
     this.disposables.push(

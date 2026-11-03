@@ -72,6 +72,12 @@ function renderHealthBanner(health: DependencyHealth, actions: AppActions): HTML
         action: 'refresh',
         onClick: () => actions.refresh(),
       }),
+      button('Diagnostics', {
+        className: 'button button--secondary',
+        action: 'download-diagnostics',
+        title: 'Download extension diagnostics logs for support',
+        onClick: () => actions.downloadDiagnostics(),
+      }),
     );
     return banner;
   }

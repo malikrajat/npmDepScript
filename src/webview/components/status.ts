@@ -7,6 +7,7 @@ export function renderStatus(
   title: string,
   detail?: string,
   retry?: () => void,
+  diagnostics?: () => void,
 ): HTMLElement {
   const box = element('div', `status status--${kind}`);
   box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
@@ -27,6 +28,17 @@ export function renderStatus(
         className: 'button button--secondary',
         action: 'refresh',
         onClick: retry,
+      }),
+    );
+  }
+
+  if (diagnostics) {
+    box.append(
+      button('Download diagnostics', {
+        className: 'button button--secondary',
+        action: 'download-diagnostics',
+        title: 'Download extension diagnostics logs for support',
+        onClick: diagnostics,
       }),
     );
   }
