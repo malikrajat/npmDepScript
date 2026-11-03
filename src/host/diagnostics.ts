@@ -176,7 +176,12 @@ export class Diagnostics implements vscode.Disposable {
     )}&body=${encodeURIComponent(body)}`;
 
     try {
-      await vscode.env.openExternal(vscode.Uri.parse(url));
+      const opened = await vscode.env.openExternal(vscode.Uri.parse(url));
+
+      if (!opened) {
+        throw new Error('No mail application was available.');
+      }
+
       this.info('support', 'Opened the default mail app');
     } catch (error) {
       this.warn('support', 'Could not open the default mail app', error);
