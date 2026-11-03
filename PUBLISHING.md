@@ -135,6 +135,10 @@ publishing.
   overwrite an existing version.
 - **Broken README images** — push the `media` folder to the `main` branch on GitHub, then
   publish again.
+- **README shows “retired badge”** — shields.io retired the
+  `visual-studio-marketplace/v/...` and `.../i/...` badge endpoints. The extension is not
+  retired; version 1.0.1 replaces those with a static Marketplace badge. Publish 1.0.1 or
+  newer.
 - **Wrong account cached** — run `pnpm exec vsce logout RajatMalik`, then log in again.
 
 ## Final checklist
