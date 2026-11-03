@@ -253,11 +253,11 @@ To publish from the command line, authenticate once with your Marketplace publis
 Personal Access Token, then publish:
 
 ```bash
-pnpm dlx @vscode/vsce login RajatMalik
+pnpm exec vsce login RajatMalik
 pnpm publish:marketplace
 ```
 
-Alternatively, run `pnpm dlx @vscode/vsce publish` directly. The manifest `vscode:prepublish`
+Alternatively, run `pnpm exec vsce publish` directly. The manifest `vscode:prepublish`
 script builds the extension automatically before it is packaged.
 
 The extension ID is `RajatMalik.npm-dep-script`; the display name is **npmDepScript**.

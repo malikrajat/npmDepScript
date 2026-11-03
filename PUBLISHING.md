@@ -65,7 +65,7 @@ Confirm these files are on GitHub before continuing:
 ## 5. Log in and publish
 
 ```powershell
-pnpm dlx @vscode/vsce login RajatMalik
+pnpm exec vsce login RajatMalik
 ```
 
 Paste the token when prompted. Then publish:
@@ -80,13 +80,13 @@ uploads version `1.0.0`.
 If you prefer to call `vsce` directly:
 
 ```powershell
-pnpm dlx @vscode/vsce publish --no-dependencies --githubBranch main
+pnpm exec vsce publish --no-dependencies --githubBranch main
 ```
 
 To publish a pre-release build instead:
 
 ```powershell
-pnpm dlx @vscode/vsce publish --pre-release --no-dependencies --githubBranch main
+pnpm exec vsce publish --pre-release --no-dependencies --githubBranch main
 ```
 
 ## 6. Verify the listing
@@ -122,14 +122,14 @@ publishing.
 ## Troubleshooting
 
 - **401 or 403** — the token expired or lacks **Marketplace → Manage** permission. Create a
-  new token and run `pnpm dlx @vscode/vsce login RajatMalik` again.
+  new token and run `pnpm exec vsce login RajatMalik` again.
 - **Publisher not found** — the publisher ID in `package.json` does not match the ID at
   <https://marketplace.visualstudio.com/manage>.
 - **Version already exists** — bump `version` in `package.json`; the Marketplace does not
   overwrite an existing version.
 - **Broken README images** — push the `media` folder to the `main` branch on GitHub, then
   publish again.
-- **Wrong account cached** — run `pnpm dlx @vscode/vsce logout RajatMalik`, then log in again.
+- **Wrong account cached** — run `pnpm exec vsce logout RajatMalik`, then log in again.
 
 ## Final checklist
 
