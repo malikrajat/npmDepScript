@@ -1,0 +1,259 @@
+{
+  "name": "log-lens",
+  "displayName": "Log Lens",
+  "description": "Capture, review, search, screenshot, email, and export error logs from VS Code without sending data anywhere.",
+  "version": "1.1.0",
+  "publisher": "RajatMalik",
+  "license": "MIT",
+  "author": {
+    "name": "Rajat Malik",
+    "email": "support@rajatmalik.dev",
+    "url": "https://rajatmalik.dev"
+  },
+  "homepage": "https://github.com/malikrajat/log-lens#readme",
+  "bugs": {
+    "url": "https://github.com/malikrajat/log-lens/issues",
+    "email": "support@rajatmalik.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/malikrajat/log-lens.git"
+  },
+  "categories": [
+    "Other",
+    "Debuggers"
+  ],
+  "keywords": [
+    "error logs",
+    "logging",
+    "diagnostics",
+    "debugging",
+    "troubleshooting",
+    "support",
+    "screenshot",
+    "export",
+    "vscode-extension"
+  ],
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0b1220",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "types": "./api.d.ts",
+  "engines": {
+    "vscode": "^1.95.0",
+    "node": ">=20.0.0"
+  },
+  "packageManager": "npm@11.12.1",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Log Lens can show and copy existing logs in an untrusted workspace. Exporting, emailing, screenshots, diagnostics, and clearing logs require a trusted workspace. Log Lens never executes workspace commands or shell commands."
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Log Lens can display logs in virtual workspaces, but saving reports and screenshots requires a file system."
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs --production",
+    "build:dev": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "coverage": "vitest run --config vitest.config.ts --coverage",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "vsix": "npm run build && vsce package --no-dependencies",
+    "package": "npm run vsix",
+    "docs:screenshots": "npm run build && node scripts/generate-docs.mjs",
+    "vscode:prepublish": "npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "@types/node": "^22.13.0",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^4.1.0",
+    "@vitest/coverage-v8": "^3.0.5",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.20.0",
+    "jsdom": "^26.0.0",
+    "prettier": "^3.5.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.24.0",
+    "vitest": "^3.0.5"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "logLens.showLogs",
+        "title": "Show Logs",
+        "category": "Log Lens",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "logLens.emailLogs",
+        "title": "Email Logs",
+        "category": "Log Lens",
+        "icon": "$(mail)"
+      },
+      {
+        "command": "logLens.exportLogs",
+        "title": "Export Logs",
+        "category": "Log Lens",
+        "icon": "$(desktop-download)"
+      },
+      {
+        "command": "logLens.clearLogs",
+        "title": "Clear Logs",
+        "category": "Log Lens",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "logLens.captureScreenshot",
+        "title": "Capture Logs Screenshot",
+        "category": "Log Lens",
+        "icon": "$(device-camera)"
+      },
+      {
+        "command": "logLens.generateDiagnosticsBundle",
+        "title": "Generate Diagnostics Bundle",
+        "category": "Log Lens",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "logLens.openSettings",
+        "title": "Open Log Settings",
+        "category": "Log Lens",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "logLens.refreshLogs",
+        "title": "Refresh Logs",
+        "category": "Log Lens",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "logLens.copyLogs",
+        "title": "Copy Logs to Clipboard",
+        "category": "Log Lens",
+        "icon": "$(copy)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "logLens.emailLogs",
+          "group": "navigation@1"
+        },
+        {
+          "command": "logLens.showLogs",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Log Lens",
+      "properties": {
+        "logLens.captureLevel": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warn",
+            "info",
+            "debug",
+            "trace"
+          ],
+          "enumDescriptions": [
+            "Do not capture any new log entries.",
+            "Capture errors and fatal failures only. This is the default.",
+            "Capture warnings, errors, and fatal failures.",
+            "Capture informational events and everything above.",
+            "Capture debug events and everything above.",
+            "Capture every event, including trace events."
+          ],
+          "default": "error",
+          "scope": "window",
+          "markdownDescription": "Minimum severity to capture. Log Lens captures errors and failures by default."
+        },
+        "logLens.maxEntries": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 1,
+          "maximum": 50000,
+          "scope": "window",
+          "markdownDescription": "Maximum number of log entries to keep. The oldest entries are removed first."
+        },
+        "logLens.retentionDays": {
+          "type": "number",
+          "default": 30,
+          "minimum": 1,
+          "maximum": 3650,
+          "scope": "window",
+          "markdownDescription": "Number of days to retain log entries. Older entries are pruned automatically."
+        },
+        "logLens.supportEmail": {
+          "type": "string",
+          "default": "support@rajatmalik.dev",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "scope": "window",
+          "markdownDescription": "Address used for the **Email Logs** action. Log Lens opens your default mail client with a pre-filled report and never sends anything itself."
+        },
+        "logLens.statusBarEnabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "markdownDescription": "Show the Log Lens error count in the status bar."
+        },
+        "logLens.captureTerminalFailures": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "markdownDescription": "Capture terminal commands that exit with a non-zero code."
+        },
+        "logLens.captureTaskFailures": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "markdownDescription": "Capture VS Code tasks that exit with a non-zero code."
+        },
+        "logLens.captureProcessErrors": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "markdownDescription": "Capture uncaught exceptions and unhandled promise rejections in the extension host."
+        },
+        "logLens.emailMaxCharacters": {
+          "type": "number",
+          "default": 12000,
+          "minimum": 2000,
+          "maximum": 50000,
+          "scope": "window",
+          "markdownDescription": "Maximum length of the pre-filled email body. Use **Export Logs** for a complete report."
+        },
+        "logLens.screenshotMaxEntries": {
+          "type": "number",
+          "default": 150,
+          "minimum": 10,
+          "maximum": 500,
+          "scope": "window",
+          "markdownDescription": "Maximum number of entries included in a logs screenshot. Newest entries are included first."
+        }
+      }
+    }
+  }
+}

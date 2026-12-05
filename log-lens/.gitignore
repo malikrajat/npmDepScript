@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.vsix
+*.log
+.env
+.env.*
+docs/demo/
+docs/screenshots-src/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Log Lens">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220" />
+      <stop offset="1" stop-color="#12233f" />
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6" />
+      <stop offset="1" stop-color="#22d3ee" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#bg)" />
+  <rect x="44" y="44" width="168" height="168" rx="44" fill="url(#mark)" />
+  <circle cx="116" cy="116" r="35" fill="none" stroke="#ffffff" stroke-width="13" />
+  <path d="m141 141 28 28" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
+</svg>

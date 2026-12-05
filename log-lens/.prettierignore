@@ -1,0 +1,8 @@
+dist
+node_modules
+coverage
+media/*.png
+docs/screenshots
+docs/demo
+package-lock.json
+*.vsix
