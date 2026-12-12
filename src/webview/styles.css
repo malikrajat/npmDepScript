@@ -111,6 +111,43 @@ body[data-surface='dashboard'] .meta {
   gap: 6px;
 }
 
+.package-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.package-picker__label {
+  flex: none;
+  color: var(--vscode-descriptionForeground);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.package-picker__select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--vscode-dropdown-border, var(--vscode-input-border, transparent));
+  border-radius: 2px;
+  color: var(--vscode-dropdown-foreground, var(--vscode-foreground));
+  background: var(--vscode-dropdown-background, var(--vscode-input-background));
+  font: inherit;
+  font-size: 11px;
+}
+
+.package-picker__select:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+body[data-surface='dashboard'] .package-picker__select {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
 .button {
   padding: 4px 10px;
   border: 1px solid transparent;

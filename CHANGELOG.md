@@ -2,6 +2,22 @@
 
 All notable changes to npmDepScript are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- A **Package** picker in the sidebar and dashboard header for workspaces with multiple
+  `package.json` files. The selection is shared across both surfaces and remembered per
+  workspace.
+- The **npmDepScript: Select package.json** command for choosing a package from the Command
+  Palette.
+- Package discovery across nested folders and multi-root workspaces, excluding
+  `node_modules`.
+
+### Changed
+
+- Opening a `package.json` editor selects that package automatically.
+
 ## [1.1.0] - 2026-11-03
 
 ### Added

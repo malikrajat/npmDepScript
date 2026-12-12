@@ -41,7 +41,7 @@ export function activate(context: vscode.ExtensionContext): void {
     });
   }
 
-  const service = new SummaryService(diagnostics);
+  const service = new SummaryService(diagnostics, context.workspaceState);
   const health = new DependencyHealthService();
   const runner = new ScriptRunner({
     host: new VscodeRunnerHost(diagnostics),
@@ -58,6 +58,17 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     },
     openPackageJson: () => service.openPackageJson(),
+    selectPackage: async (packageUri) => {
+      const selected = await service.selectPackage(vscode.Uri.parse(packageUri));
+
+      if (!selected) {
+        diagnostics.warn('packages', 'Could not select the requested package.json');
+        return;
+      }
+
+      diagnostics.info('packages', 'Package selected from the webview');
+      refreshAll();
+    },
     openExternal: async (url) => {
       try {
         const parsed = new URL(url);
@@ -110,6 +121,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   packageJsonWatcher.onDidCreate((uri) => {
     if (isProjectPackageJson(uri)) {
+      service.invalidatePackageList();
       invalidateAndRefresh();
     }
   });
@@ -120,6 +132,7 @@ export function activate(context: vscode.ExtensionContext): void {
   });
   packageJsonWatcher.onDidDelete((uri) => {
     if (isProjectPackageJson(uri)) {
+      service.invalidatePackageList();
       invalidateAndRefresh();
     }
   });
@@ -158,6 +171,40 @@ export function activate(context: vscode.ExtensionContext): void {
     registerSafeCommand('npmDepScript.focusSidebar', async () => {
       await vscode.commands.executeCommand('workbench.view.extension.npmDepScript');
     }),
+    registerSafeCommand('npmDepScript.selectPackage', async () => {
+      const packages = await service.getPackageChoices();
+
+      if (packages.length === 0) {
+        await vscode.window.showInformationMessage(
+          'npmDepScript could not find a package.json in this workspace.',
+        );
+        return;
+      }
+
+      const selectedUri = service.getSelectedPackageUri();
+      const picked = await vscode.window.showQuickPick(
+        packages.map((choice) => ({
+          label: choice.name,
+          description: choice.label,
+          detail: choice.uri === selectedUri ? 'Current package' : undefined,
+          packageUri: choice.uri,
+        })),
+        {
+          title: 'npmDepScript: Select package.json',
+          placeHolder: 'Choose which package.json to show scripts and dependency health for',
+          matchOnDescription: true,
+        },
+      );
+
+      if (!picked) {
+        return;
+      }
+
+      if (await service.selectPackage(vscode.Uri.parse(picked.packageUri))) {
+        diagnostics.info('packages', 'Package selected from the Command Palette');
+        refreshAll();
+      }
+    }),
     registerSafeCommand('npmDepScript.openPackageJson', async () => {
       await service.openPackageJson();
     }),
@@ -187,11 +234,16 @@ export function activate(context: vscode.ExtensionContext): void {
       runner.stopScript(argument.scriptName, argument.packageUri);
     }),
     vscode.window.onDidChangeActiveTextEditor((editor) => {
-      if (editor?.document.fileName.endsWith('package.json')) {
-        refreshAll();
+      if (!editor?.document.fileName.endsWith('package.json')) {
+        return;
       }
+
+      void service.selectPackageFromEditor(editor.document.uri).finally(() => {
+        refreshAll();
+      });
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => {
+      service.invalidatePackageList();
       invalidateAndRefresh();
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {

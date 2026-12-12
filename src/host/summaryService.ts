@@ -6,6 +6,7 @@ import { createEmptyHealth } from '../shared/health';
 import { detectPackageManagerFromLockfiles, parsePackageManagerField } from '../shared/runCommand';
 import type { Diagnostics } from './diagnostics';
 import type {
+  PackageChoice,
   PackageManagerSetting,
   PackageSummary,
   RunContext,
@@ -22,6 +23,9 @@ export const LOCKFILE_NAMES = [
   'package-lock.json',
   'npm-shrinkwrap.json',
 ] as const;
+
+const SELECTED_PACKAGE_KEY = 'npmDepScript.selectedPackageUri';
+const PACKAGE_FIND_LIMIT = 200;
 
 interface PackageTarget {
   uri: vscode.Uri;
@@ -50,12 +54,82 @@ function toErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isProjectPackageJson(uri: vscode.Uri): boolean {
+  return (
+    uri.scheme === 'file' &&
+    basename(uri.fsPath) === 'package.json' &&
+    !uri.path.includes('/node_modules/')
+  );
+}
+
 export class SummaryService {
-  constructor(private readonly diagnostics?: Diagnostics) {}
+  private selectedPackageUri: string | undefined;
+  private packageList: Promise<PackageChoice[]> | undefined;
+
+  constructor(
+    private readonly diagnostics?: Diagnostics,
+    private readonly workspaceState?: vscode.Memento,
+  ) {
+    this.selectedPackageUri = this.workspaceState?.get<string>(SELECTED_PACKAGE_KEY);
+  }
+
+  getSelectedPackageUri(): string | undefined {
+    return this.selectedPackageUri;
+  }
+
+  invalidatePackageList(): void {
+    this.packageList = undefined;
+  }
+
+  async getPackageChoices(): Promise<PackageChoice[]> {
+    if (!this.packageList) {
+      this.packageList = this.discoverPackages().catch((error: unknown) => {
+        this.packageList = undefined;
+        this.diagnostics?.warn(
+          'packages',
+          `Could not list package.json files: ${toErrorMessage(error)}`,
+        );
+        return [];
+      });
+    }
+
+    return this.packageList;
+  }
+
+  async selectPackage(uri: vscode.Uri): Promise<boolean> {
+    const packages = await this.getPackageChoices();
+    const candidate = uri.toString();
+
+    if (!packages.some((choice) => choice.uri === candidate)) {
+      this.diagnostics?.warn(
+        'packages',
+        'Ignored a request to select a package.json outside the workspace package list',
+      );
+      return false;
+    }
+
+    await this.rememberSelection(candidate);
+    return true;
+  }
+
+  async selectPackageFromEditor(uri: vscode.Uri): Promise<void> {
+    if (!isProjectPackageJson(uri) || !(await exists(uri))) {
+      return;
+    }
+
+    await this.rememberSelection(uri.toString());
+  }
 
   async getState(surface: WebviewSurface): Promise<WebviewState> {
+    const packagesPromise = this.getPackageChoices();
+
     try {
       const loaded = await this.loadPackage();
+      const packages = await packagesPromise;
 
       if (!loaded) {
         return {
@@ -67,6 +141,8 @@ export class SummaryService {
           runContext: null,
           runStates: {},
           health: createEmptyHealth('loading'),
+          packages,
+          selectedPackageUri: null,
         };
       }
 
@@ -81,8 +157,11 @@ export class SummaryService {
         runContext: this.toSharedRunContext(runContext),
         runStates: {},
         health: createEmptyHealth('loading'),
+        packages,
+        selectedPackageUri: loaded.target.uri.toString(),
       };
     } catch (error) {
+      const packages = await packagesPromise;
       const message = toErrorMessage(error);
       this.diagnostics?.error('summary', 'Could not read package.json for the summary', error);
       return {
@@ -96,6 +175,8 @@ export class SummaryService {
         runContext: null,
         runStates: {},
         health: createEmptyHealth('loading'),
+        packages,
+        selectedPackageUri: this.selectedPackageUri ?? null,
       };
     }
   }
@@ -275,7 +356,7 @@ export class SummaryService {
 
   private async findPackageJson(preferredUri?: vscode.Uri): Promise<PackageTarget | null> {
     if (preferredUri) {
-      if (preferredUri.scheme !== 'file' || basename(preferredUri.fsPath) !== 'package.json') {
+      if (!isProjectPackageJson(preferredUri)) {
         return null;
       }
 
@@ -285,9 +366,16 @@ export class SummaryService {
       };
     }
 
+    const selected = await this.getSelectedTarget();
+
+    if (selected) {
+      return selected;
+    }
+
     const activeUri = vscode.window.activeTextEditor?.document.uri;
 
-    if (activeUri?.scheme === 'file' && basename(activeUri.fsPath) === 'package.json') {
+    if (activeUri && isProjectPackageJson(activeUri)) {
+      await this.rememberSelection(activeUri.toString());
       return {
         uri: activeUri,
         folder: vscode.workspace.getWorkspaceFolder(activeUri),
@@ -298,6 +386,7 @@ export class SummaryService {
       const candidate = vscode.Uri.joinPath(folder.uri, 'package.json');
 
       if (await exists(candidate)) {
+        await this.rememberSelection(candidate.toString());
         return { uri: candidate, folder };
       }
     }
@@ -313,9 +402,113 @@ export class SummaryService {
       return null;
     }
 
+    await this.rememberSelection(uri.toString());
     return {
       uri,
       folder: vscode.workspace.getWorkspaceFolder(uri),
+    };
+  }
+
+  private async getSelectedTarget(): Promise<PackageTarget | null> {
+    if (!this.selectedPackageUri) {
+      return null;
+    }
+
+    const uri = vscode.Uri.parse(this.selectedPackageUri);
+
+    if (!isProjectPackageJson(uri) || !(await exists(uri))) {
+      await this.rememberSelection(undefined);
+      return null;
+    }
+
+    return {
+      uri,
+      folder: vscode.workspace.getWorkspaceFolder(uri),
+    };
+  }
+
+  private async rememberSelection(uri: string | undefined): Promise<void> {
+    if (this.selectedPackageUri === uri) {
+      return;
+    }
+
+    this.selectedPackageUri = uri;
+
+    try {
+      await this.workspaceState?.update(SELECTED_PACKAGE_KEY, uri);
+    } catch (error) {
+      this.diagnostics?.debug('packages', 'Could not persist the selected package.json', error);
+    }
+  }
+
+  private async discoverPackages(): Promise<PackageChoice[]> {
+    const folders = vscode.workspace.workspaceFolders ?? [];
+
+    if (folders.length === 0) {
+      return [];
+    }
+
+    const matches = await vscode.workspace.findFiles(
+      '**/package.json',
+      '**/node_modules/**',
+      PACKAGE_FIND_LIMIT,
+    );
+    const folderOrder = (uri: vscode.Uri): number => {
+      const folder = vscode.workspace.getWorkspaceFolder(uri);
+
+      if (!folder) {
+        return folders.length;
+      }
+
+      const index = folders.findIndex(
+        (candidate) => candidate.uri.toString() === folder.uri.toString(),
+      );
+
+      return index === -1 ? folders.length : index;
+    };
+    const sorted = [...matches].sort(
+      (left, right) =>
+        folderOrder(left) - folderOrder(right) ||
+        pathDepth(left) - pathDepth(right) ||
+        left.fsPath.localeCompare(right.fsPath),
+    );
+
+    return Promise.all(sorted.map((uri) => this.describePackage(uri, folders.length > 1)));
+  }
+
+  private async describePackage(uri: vscode.Uri, multiRoot: boolean): Promise<PackageChoice> {
+    const folder = vscode.workspace.getWorkspaceFolder(uri);
+    const relativePath = folder
+      ? relative(folder.uri.fsPath, uri.fsPath).replaceAll('\\', '/')
+      : basename(uri.fsPath);
+    const label =
+      multiRoot && folder && relativePath.length > 0
+        ? `${folder.name}/${relativePath}`
+        : relativePath.length > 0
+          ? relativePath
+          : basename(uri.fsPath);
+
+    let name: string | null = null;
+
+    try {
+      const bytes = await vscode.workspace.fs.readFile(uri);
+      const parsed: unknown = JSON.parse(
+        new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, ''),
+      );
+
+      if (isRecord(parsed) && typeof parsed.name === 'string') {
+        const trimmed = parsed.name.trim();
+        name = trimmed.length > 0 ? trimmed : null;
+      }
+    } catch {
+      // Invalid package.json files still appear in the picker; the summary view
+      // reports the parse error once the package is selected.
+    }
+
+    return {
+      uri: uri.toString(),
+      name: name ?? basename(dirname(uri.fsPath)),
+      label,
     };
   }
 }

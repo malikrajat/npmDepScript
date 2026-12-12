@@ -165,6 +165,9 @@ The sidebar and dashboard show the same script with a **Run** button that become
 - **Automatic package manager detection**: Reads the `packageManager` field and lock files,
   with a manual override in settings.
 - **Live package summary**: Name, version, scripts, dependencies, and counts.
+- **Package picker for monorepos**: When the workspace contains multiple `package.json`
+  files, choose which package's scripts and dependency health you want to see. The
+  selection is shared by the sidebar and dashboard and remembered per workspace.
 - **Dependencies page**: Installed **Current** version, **Next** version allowed by your
   range, **Latest** published version, and Deprecated/Vulnerable badges.
 - **Deprecated tab**: Direct dependencies whose installed version is deprecated on npm,
@@ -258,8 +261,11 @@ Each script row has a compact **Run** button:
 - While the script is running, it becomes **Restart**.
 - The row shows a small status: Running, Done, Failed, Stopped, or Started.
 - Hovering shows the same details as the editor button.
-- The sidebar reads the active `package.json`, or the workspace root/nearest package when no
-  package file is open. A package picker for large monorepos is not implemented yet.
+- When more than one `package.json` exists, a **Package** dropdown appears in the sidebar and
+  dashboard header. It lists each package name and relative path, and switching packages
+  reloads the scripts, dependency counts, and health data for that package.
+- The active `package.json` is selected automatically when you switch editors. A manual
+  selection is remembered per workspace.
 
 #### Terminal behavior
 
@@ -315,11 +321,17 @@ If the audit command is unavailable or fails, the tab shows the error and a **Re
 
 #### Working in a Monorepo
 
-The sidebar follows the active `package.json`, or the workspace root/nearest package when no
-package file is open. For nested packages, set `npmDepScript.workingDirectory` to
-`packageFolder` so scripts run from the folder that directly contains `package.json`.
+Use the **Package** dropdown in the sidebar or dashboard header to switch between the
+workspace's `package.json` files. Each entry shows the package name and its relative path, so
+duplicate names in different folders stay distinguishable. You can also run
+**npmDepScript: Select package.json** from the Command Palette.
 
-A package selector for large monorepos is not implemented yet.
+The selection is shared by the sidebar and dashboard and remembered per workspace. Opening a
+different `package.json` in the editor selects it automatically.
+
+For nested packages, set `npmDepScript.workingDirectory` to `packageFolder` so scripts run
+from the folder that directly contains `package.json`. Dependency health and audit results are
+loaded for the selected package.
 
 ### 4. Advanced Configuration
 
@@ -631,10 +643,11 @@ package manager. Private registry support is on the [roadmap](#what-comes-next).
 <details>
 <summary><strong>Can I use it in a monorepo?</strong></summary>
 
-Yes, with limits. The extension reads the active `package.json`, or the workspace root/nearest
-package when no package file is open. Set
-`npmDepScript.workingDirectory` to `packageFolder` when scripts must run from the package
-directory. A package picker for large monorepos is not implemented yet.
+Yes. A **Package** dropdown in the sidebar and dashboard lists every `package.json` in the
+workspace, and **npmDepScript: Select package.json** provides the same picker from the
+Command Palette. Scripts, dependency health, and audit results follow the selected package.
+Set `npmDepScript.workingDirectory` to `packageFolder` when scripts must run from the package
+directory. The selected package is remembered per workspace.
 
 </details>
 
@@ -691,10 +704,12 @@ Use the `package.json` CodeLens for the script you are editing, the sidebar for 
 Run/Restart, and the dashboard when you want the full overview. You do not need to open all
 three.
 
-#### 5. Keep Dependency Work Scoped to the Active Package
+#### 5. Keep Dependency Work Scoped to the Selected Package
 
-For nested packages, set `npmDepScript.workingDirectory` to `packageFolder`. The extension
-then reads and runs the package you are working in instead of the workspace root.
+In a monorepo, choose the package from the **Package** dropdown before reviewing dependency
+health. The extension reads and audits that `package.json` instead of the workspace root. For
+nested packages, also set `npmDepScript.workingDirectory` to `packageFolder` so scripts run
+from the package directory.
 
 #### 6. Close Terminals You No Longer Need
 
@@ -893,6 +908,7 @@ Use **Diagnostics** in the sidebar or dashboard, or run
 | `npmDepScript: Open Dashboard` | Opens the dashboard in an editor tab. |
 | `npmDepScript: Refresh` | Re-reads `package.json`, reruns the audit, and reloads registry data. |
 | `npmDepScript: Focus Sidebar` | Reveals the npmDepScript activity bar panel. |
+| `npmDepScript: Select package.json` | Chooses which package's scripts and dependency health to show. |
 | `npmDepScript: Open package.json` | Opens the file currently being summarized. |
 | `npmDepScript: Download Diagnostics` | Saves a diagnostics log to your Downloads folder. |
 | `npmDepScript: Email Support` | Opens a pre-filled email to `support@rajatmalik.dev`. |
@@ -913,6 +929,7 @@ Use **Diagnostics** in the sidebar or dashboard, or run
 | CodeLens | Editor | **▶** / **■** above each script in `package.json` |
 | Sidebar | Activity bar webview | Package summary, scripts, status, health and diagnostics actions |
 | Dashboard | Editor tab webview | Full scripts and dependency-health overview |
+| Package picker | Sidebar/dashboard header | Choose which `package.json` to show when the workspace has multiple packages |
 | Status line | UI | Running, Done, Failed, Stopped, or Started per script |
 | Failure notification | VS Code notification | Error message with a **Show terminal** action |
 | Terminal | VS Code terminal | One named terminal per script: `npmDepScript: <script name>` |
@@ -1046,8 +1063,10 @@ Each script row has a compact **Run** button:
 - While the script is running, it becomes **Restart**.
 - The row shows a small status: Running, Done, Failed, Stopped, or Started.
 - Hovering shows the same details as the editor button.
-- The sidebar reads the active `package.json`, or the workspace root/nearest package when
-  no package file is open. A package picker for large monorepos is not implemented yet.
+- When the workspace has multiple `package.json` files, the **Package** dropdown in the header
+  switches the scripts and health views between them.
+- The active `package.json` is selected automatically when you switch editors, or use the
+  **npmDepScript: Select package.json** command to choose one explicitly.
 
 ### Terminal behavior
 
@@ -1269,7 +1288,6 @@ The script runner and dependency-health views are ready for the next layer:
 
 - Missing and unused dependency detection.
 - Private registry and `.npmrc` support.
-- A package selector for monorepos.
 - Search and filtering for large dependency/script lists.
 - Passing extra arguments to a script.
 - Optional Run All and sidebar Stop controls, if you decide you want them later.

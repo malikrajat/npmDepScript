@@ -110,6 +110,12 @@ export interface RunScriptArgument {
   scriptName: string;
 }
 
+export interface PackageChoice {
+  uri: string;
+  name: string;
+  label: string;
+}
+
 export type WebviewSurface = 'sidebar' | 'dashboard';
 
 export interface WebviewState {
@@ -121,4 +127,6 @@ export interface WebviewState {
   runContext: RunContext | null;
   runStates: Record<string, ScriptRunInfo>;
   health: DependencyHealth;
+  packages: PackageChoice[];
+  selectedPackageUri: string | null;
 }

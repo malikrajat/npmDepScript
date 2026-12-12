@@ -16,6 +16,8 @@ const state: WebviewState = {
   runContext: null,
   runStates: {},
   health: createEmptyHealth('ready'),
+  packages: [],
+  selectedPackageUri: null,
 };
 
 describe('webview message guards', () => {
@@ -37,6 +39,12 @@ describe('webview message guards', () => {
         type: 'runScript',
         scriptName: 'dev',
         packageUri: 'file:///repo/package.json',
+      }),
+    ).toBe(true);
+    expect(
+      isWebviewToHostMessage({
+        type: 'selectPackage',
+        packageUri: 'file:///repo/packages/app/package.json',
       }),
     ).toBe(true);
     expect(
@@ -79,6 +87,12 @@ describe('webview message guards', () => {
     expect(isWebviewToHostMessage({ type: 'runScript', scriptName: 'dev', packageUri: 42 })).toBe(
       false,
     );
+  });
+
+  it('validates the selectPackage payload', () => {
+    expect(isWebviewToHostMessage({ type: 'selectPackage' })).toBe(false);
+    expect(isWebviewToHostMessage({ type: 'selectPackage', packageUri: '' })).toBe(false);
+    expect(isWebviewToHostMessage({ type: 'selectPackage', packageUri: 42 })).toBe(false);
   });
 
   it('validates the openExternal payload', () => {

@@ -31,6 +31,8 @@ let state: WebviewState = {
   runContext: null,
   runStates: {},
   health: createEmptyHealth('loading'),
+  packages: [],
+  selectedPackageUri: null,
 };
 
 function render(): void {
@@ -44,6 +46,9 @@ function render(): void {
       },
       openPackageJson: () => {
         vscode.postMessage({ type: 'openPackageJson' });
+      },
+      selectPackage: (packageUri) => {
+        vscode.postMessage({ type: 'selectPackage', packageUri });
       },
       openExternal: (url) => {
         vscode.postMessage({ type: 'openExternal', url });

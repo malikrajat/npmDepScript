@@ -22,6 +22,11 @@ export interface RunScriptMessage {
   packageUri?: string;
 }
 
+export interface SelectPackageMessage {
+  type: 'selectPackage';
+  packageUri: string;
+}
+
 export interface OpenExternalMessage {
   type: 'openExternal';
   url: string;
@@ -50,6 +55,7 @@ export type WebviewToHostMessage =
   | OpenDashboardMessage
   | OpenPackageJsonMessage
   | RunScriptMessage
+  | SelectPackageMessage
   | OpenExternalMessage
   | DownloadDiagnosticsMessage
   | EmailSupportMessage
@@ -68,6 +74,7 @@ const WEBVIEW_TO_HOST_TYPES: ReadonlySet<string> = new Set([
   'openDashboard',
   'openPackageJson',
   'runScript',
+  'selectPackage',
   'openExternal',
   'downloadDiagnostics',
   'emailSupport',
@@ -94,6 +101,10 @@ export function isWebviewToHostMessage(value: unknown): value is WebviewToHostMe
       (value.packageUri === undefined ||
         (typeof value.packageUri === 'string' && value.packageUri.length > 0))
     );
+  }
+
+  if (value.type === 'selectPackage') {
+    return typeof value.packageUri === 'string' && value.packageUri.length > 0;
   }
 
   if (value.type === 'openExternal') {

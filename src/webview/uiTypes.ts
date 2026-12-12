@@ -6,6 +6,7 @@ export interface AppActions {
   refresh(): void;
   openDashboard(): void;
   openPackageJson(): void;
+  selectPackage(packageUri: string): void;
   openExternal(url: string): void;
   runScript(scriptName: string): void;
   downloadDiagnostics(): void;

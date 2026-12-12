@@ -87,6 +87,12 @@
         "category": "npmDepScript"
       },
       {
+        "command": "npmDepScript.selectPackage",
+        "title": "Select package.json",
+        "category": "npmDepScript",
+        "icon": "$(list-selection)"
+      },
+      {
         "command": "npmDepScript.openPackageJson",
         "title": "Open package.json",
         "category": "npmDepScript",

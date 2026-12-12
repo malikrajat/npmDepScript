@@ -2,6 +2,53 @@ import type { PackageSummary } from '../../shared/types';
 import { button, element } from '../dom';
 import type { AppView } from '../uiTypes';
 
+const PICKER_ID = 'npmDepScript-package-picker';
+
+function renderPackagePicker(
+  state: AppView['state'],
+  actions: AppView['actions'],
+): HTMLElement | null {
+  const { packages, selectedPackageUri } = state;
+  const hasSelection = packages.some((choice) => choice.uri === selectedPackageUri);
+
+  if (packages.length === 0 || (packages.length === 1 && hasSelection)) {
+    return null;
+  }
+
+  const wrapper = element('div', 'package-picker');
+  const label = element('label', 'package-picker__label', 'Package');
+  const select = element('select', 'package-picker__select');
+
+  label.htmlFor = PICKER_ID;
+  select.id = PICKER_ID;
+  select.dataset.action = 'select-package';
+  select.setAttribute('aria-label', 'Choose a package.json');
+
+  if (selectedPackageUri && !hasSelection) {
+    const fallback = element('option', undefined, state.summary?.pathLabel ?? 'Current package');
+    fallback.value = selectedPackageUri;
+    fallback.selected = true;
+    select.append(fallback);
+  }
+
+  for (const choice of packages) {
+    const option = element('option');
+    option.value = choice.uri;
+    option.textContent =
+      choice.name === choice.label ? choice.name : `${choice.name} — ${choice.label}`;
+    option.selected = choice.uri === selectedPackageUri;
+    option.title = choice.label;
+    select.append(option);
+  }
+
+  select.addEventListener('change', () => {
+    actions.selectPackage(select.value);
+  });
+
+  wrapper.append(label, select);
+  return wrapper;
+}
+
 function stat(value: number, label: string): HTMLElement {
   const item = element('div', 'stat');
   item.append(element('span', 'stat__value', String(value)), element('span', 'stat__label', label));
@@ -83,6 +130,12 @@ export function renderHeader({ state, actions }: AppView): HTMLElement {
 
   top.append(titleBlock, actionBar);
   header.append(top);
+
+  const picker = renderPackagePicker(state, actions);
+
+  if (picker) {
+    header.append(picker);
+  }
 
   if (state.summary) {
     header.append(renderStats(state.summary));

@@ -96,6 +96,8 @@ function makeState(overrides: Partial<WebviewState> = {}): WebviewState {
     },
     runStates: {},
     health: makeHealth(),
+    packages: [],
+    selectedPackageUri: null,
     ...overrides,
   };
 }
@@ -105,6 +107,7 @@ interface Harness {
   refresh: ReturnType<typeof vi.fn>;
   openDashboard: ReturnType<typeof vi.fn>;
   openPackageJson: ReturnType<typeof vi.fn>;
+  selectPackage: ReturnType<typeof vi.fn>;
   openExternal: ReturnType<typeof vi.fn>;
   runScript: ReturnType<typeof vi.fn>;
   downloadDiagnostics: ReturnType<typeof vi.fn>;
@@ -116,6 +119,7 @@ function createHarness(state = makeState(), activeTab: TabId = 'scripts'): Harne
   const refresh = vi.fn();
   const openDashboard = vi.fn();
   const openPackageJson = vi.fn();
+  const selectPackage = vi.fn();
   const openExternal = vi.fn();
   const runScript = vi.fn();
   const downloadDiagnostics = vi.fn();
@@ -126,6 +130,7 @@ function createHarness(state = makeState(), activeTab: TabId = 'scripts'): Harne
     refresh,
     openDashboard,
     openPackageJson,
+    selectPackage,
     openExternal,
     runScript,
     downloadDiagnostics,
@@ -142,6 +147,7 @@ function createHarness(state = makeState(), activeTab: TabId = 'scripts'): Harne
     refresh,
     openDashboard,
     openPackageJson,
+    selectPackage,
     openExternal,
     runScript,
     downloadDiagnostics,
@@ -319,6 +325,41 @@ describe('renderApp', () => {
 
     expect(root.querySelector('.app--dashboard')).not.toBeNull();
     expect(root.querySelector('[data-action="open-dashboard"]')).toBeNull();
+  });
+
+  it('offers a package picker when the workspace has multiple package.json files', () => {
+    const { root, selectPackage } = createHarness(
+      makeState({
+        packages: [
+          { uri: 'file:///demo/app/package.json', name: 'app', label: 'app/package.json' },
+          { uri: 'file:///demo/lib/package.json', name: 'lib', label: 'lib/package.json' },
+        ],
+        selectedPackageUri: 'file:///demo/app/package.json',
+      }),
+    );
+
+    const select = root.querySelector<HTMLSelectElement>('[data-action="select-package"]');
+    expect(select).not.toBeNull();
+    expect(select?.value).toBe('file:///demo/app/package.json');
+    expect(select?.options).toHaveLength(2);
+
+    if (select) {
+      select.value = 'file:///demo/lib/package.json';
+      select.dispatchEvent(new Event('change'));
+    }
+
+    expect(selectPackage).toHaveBeenCalledWith('file:///demo/lib/package.json');
+  });
+
+  it('hides the package picker when only one package.json exists', () => {
+    const { root } = createHarness(
+      makeState({
+        packages: [{ uri: 'file:///demo/package.json', name: 'demo-app', label: 'package.json' }],
+        selectedPackageUri: 'file:///demo/package.json',
+      }),
+    );
+
+    expect(root.querySelector('[data-action="select-package"]')).toBeNull();
   });
 
   it('runs a script from its row button', () => {

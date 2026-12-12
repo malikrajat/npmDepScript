@@ -11,6 +11,7 @@ import { buildWebviewHtml, webviewLocalResourceRoots } from './webviewHtml';
 export interface WebviewActions {
   openDashboard(): void;
   openPackageJson(): void | Promise<void>;
+  selectPackage(packageUri: string): void | Promise<void>;
   openExternal(url: string): void | Promise<void>;
   downloadDiagnostics(): void | Promise<void>;
   emailSupport(): void | Promise<void>;
@@ -171,6 +172,10 @@ export class WebviewSession {
           break;
         case 'openPackageJson':
           await this.actions.openPackageJson();
+          break;
+        case 'selectPackage':
+          this.diagnostics.info('packages', 'Package selection requested from the webview');
+          await this.actions.selectPackage(message.packageUri);
           break;
         case 'runScript':
           this.diagnostics.info('scripts', `Run requested for "${message.scriptName}"`);
