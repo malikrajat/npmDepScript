@@ -3,7 +3,7 @@
 **Run npm scripts and review dependency health without leaving VS Code.**
 
 [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code%20Marketplace-Install-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=RajatMalik.npm-dep-script)
-[![Release](https://img.shields.io/badge/release-1.1.0-2ea44f)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-2.0.0-2ea44f)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![VS Code 1.95+](https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=RajatMalik.npm-dep-script)
 [![Docs](https://img.shields.io/badge/docs-read-007ACC)](#getting-started)
@@ -291,10 +291,10 @@ pnpm build
 pnpm vsix
 ```
 
-This creates `npm-dep-script-1.1.0.vsix`. Install it locally with:
+This creates `npm-dep-script-2.0.0.vsix`. Install it locally with:
 
 ```bash
-code --install-extension ./npm-dep-script-1.1.0.vsix
+code --install-extension ./npm-dep-script-2.0.0.vsix
 ```
 
 To publish from the command line, authenticate once with your Marketplace publisher ID and a

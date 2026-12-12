@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=RajatMalik.npm-dep-script"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-Install-007ACC?logo=visualstudiocode&logoColor=white" alt="Install from the VS Code Marketplace"></a>
-  <img src="https://img.shields.io/badge/release-1.1.0-2ea44f" alt="Release 1.1.0">
+  <img src="https://img.shields.io/badge/release-2.0.0-2ea44f" alt="Release 2.0.0">
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license">
   <img src="https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code 1.95 or newer">
   <img src="https://img.shields.io/badge/Stability-production--ready-success" alt="Production ready">
@@ -210,7 +210,7 @@ Choose your preferred installation path:
 code --install-extension RajatMalik.npm-dep-script
 
 # From a downloaded VSIX
-code --install-extension ./npm-dep-script-1.1.0.vsix
+code --install-extension ./npm-dep-script-2.0.0.vsix
 ```
 
 Or open **Extensions** in VS Code (`Ctrl+Shift+X`), search for **npmDepScript**, and select
@@ -463,10 +463,10 @@ code --install-extension RajatMalik.npm-dep-script
 
 ### Install from a VSIX
 
-Build or download `npm-dep-script-1.1.0.vsix`, then run:
+Build or download `npm-dep-script-2.0.0.vsix`, then run:
 
 ```bash
-code --install-extension ./npm-dep-script-1.1.0.vsix
+code --install-extension ./npm-dep-script-2.0.0.vsix
 ```
 
 ### Getting started
@@ -504,8 +504,9 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and updates.
 
 ### Latest Release
 
-Version **1.1.0** added diagnostics logging, **Download Diagnostics**, **Email Support**, and
-the **Show Diagnostics Log** command. Check the
+Version **2.0.0** added the **Package** picker for workspaces with multiple `package.json`
+files, package discovery across nested folders and multi-root workspaces, and the
+**npmDepScript: Select package.json** command. Check the
 [releases page](https://github.com/malikrajat/npmDepScript/releases) for the most recent
 version and changes.
 
@@ -810,6 +811,12 @@ VS Code integration tests with `@vscode/test-cli` are planned but not implemente
 | `npm audit` | Vulnerabilities tab, grouped by severity with fix information |
 | Copying advisory URLs | **Open advisory** links on every finding |
 | Checking transitive packages separately | Audit findings include transitive installed packages |
+
+### From npmDepScript 1.1.x
+
+2.0.0 is additive: the **Package** picker, the **npmDepScript: Select package.json** command,
+and package discovery across nested folders and multi-root workspaces. Existing settings and
+script behavior are unchanged. No migration is required.
 
 ### From npmDepScript 1.0.x
 
@@ -1192,10 +1199,10 @@ pnpm build
 pnpm vsix
 ```
 
-This creates `npm-dep-script-1.1.0.vsix`. Install it locally with:
+This creates `npm-dep-script-2.0.0.vsix`. Install it locally with:
 
 ```bash
-code --install-extension ./npm-dep-script-1.1.0.vsix
+code --install-extension ./npm-dep-script-2.0.0.vsix
 ```
 
 To publish from the command line, authenticate once with your Marketplace publisher ID and a

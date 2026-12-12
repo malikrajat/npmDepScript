@@ -4,6 +4,8 @@ All notable changes to npmDepScript are documented in this file.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-12
+
 ### Added
 
 - A **Package** picker in the sidebar and dashboard header for workspaces with multiple
